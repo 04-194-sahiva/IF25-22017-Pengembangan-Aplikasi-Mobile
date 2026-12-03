@@ -19,10 +19,22 @@ fun ProfileCard(name: String, bio: String) {
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
             // TODO 1: tambahkan verticalAlignment = Alignment.CenterVertically
             // (butuh import androidx.compose.ui.Alignment)
         ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(Color.LightGray, CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = "Avatar $name"
+                )
+            }
             // TODO 2: Tambahkan avatar bulat, misalnya:
             //         Box(
             //             modifier = Modifier.size(48.dp).background(Color.Gray, CircleShape),
@@ -31,6 +43,16 @@ fun ProfileCard(name: String, bio: String) {
             // TODO 3: Tambahkan Column(modifier = Modifier.padding(start = 12.dp)) berisi:
             //         - Text(name) dengan fontWeight = FontWeight.Bold
             //         - Text(bio) dengan color = Color.Gray
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                Text(
+                    text = name,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = bio,
+                    color = Color.Gray
+                )
+            }
         }
     }
 }
