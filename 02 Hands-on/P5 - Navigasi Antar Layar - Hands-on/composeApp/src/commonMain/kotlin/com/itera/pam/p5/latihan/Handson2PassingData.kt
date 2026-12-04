@@ -29,7 +29,18 @@ private val daftarItem = listOf(
 @Composable
 fun Handson2Screen() {
     val navController = rememberNavController()
-
+    NavHost(
+        navController = navController,
+        startDestination = RuteHomeHandson2
+    ) {
+        composable<RuteHomeHandson2> {
+            HomeListScreen(navController)
+        }
+        composable<RuteDetailHandson2> { backStackEntry ->
+            val rute = backStackEntry.toRoute<RuteDetailHandson2>()
+            DetailItemScreen(navController, rute.itemId)
+        }
+    }
     // TODO 1: NavHost(navController, startDestination = "home") { ... }
     // TODO 2: composable("home") { HomeListScreen(navController) }
     // TODO 3: composable(
@@ -52,7 +63,7 @@ private fun HomeListScreen(navController: NavHostController) {
         Text("Daftar Item")
         daftarItem.forEach { item ->
             Button(onClick = {
-                // TODO 4: navController.navigate("detail/${item.id}")
+                navController.navigate(RuteDetailHandson2(item.id))
             }) {
                 Text(item.nama)
             }
