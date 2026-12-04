@@ -40,15 +40,37 @@ class TodoViewModel : ViewModel() {
     val uiState: StateFlow<TodoUiState> = _uiState.asStateFlow()
 
     fun onInputChange(text: String) {
+        _uiState.update { it.copy(input = text)
         // TODO: update _uiState.input dengan `text`, gunakan _uiState.update { it.copy(input = text) }
     }
 
     fun addTodo() {
+        val textBaru = _uiState.value.input.trim()
+        if (textBaru.isBlank()) return
+
+        _uiState.update { state ->
+            val todoBaru = Todo(
+                id = state.todos.size + 1,
+                text = textBaru,
+                done = false
+            )
+            state.copy(
+                todos = state.todos + todoBaru,
+                input = ""
+            )
+        }
         // TODO: tambahkan Todo baru ke uiState.todos dari uiState.input (id boleh pakai todos.size),
         //       lalu kosongkan input. Jangan tambahkan jika input blank.
     }
 
     fun toggleTodo(id: Int) {
+        _uiState.update { state ->
+            state.copy(
+                todos = state.todos.map { todo ->
+                    if (todo.id == id) todo.copy(done = !todo.done) else todo
+                }
+            )
+        }
         // TODO: toggle `done` untuk Todo dengan id yang cocok
         //       (map list, ganti item yang id-nya sama dengan copy(done = !done))
     }
@@ -62,7 +84,38 @@ fun Handson3Screen(viewModel: TodoViewModel = viewModel { TodoViewModel() }) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Latihan 3: Todo App dengan ViewModel")
         Text("Belum diimplementasikan — lengkapi TODO di TodoViewModel dan UI di bawah ini")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = uiState.input,
+                onValueChange = viewModel::onInputChange,
+                label = { Text("Tugas baru") },
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = { viewModel.addTodo() }) {
+                Text("Tambah")
+            }
+        }
 
+        Spacer(modifier = Modifier.height(4.dp))
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(uiState.todos, key = { it.id }) { todo ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = todo.done,
+                        onCheckedChange = { viewModel.toggleTodo(todo.id) }
+                    )
+                    Text(text = todo.text)
+                }
+            }
+        }
         // TODO: Implement UI:
         //  - OutlinedTextField untuk input (value = uiState.input, onValueChange = viewModel::onInputChange)
         //  - Button "Tambah" -> viewModel.addTodo()
