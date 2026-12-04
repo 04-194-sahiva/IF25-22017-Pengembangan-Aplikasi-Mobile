@@ -17,21 +17,18 @@ import kotlinx.coroutines.flow.Flow
 
 class CatatanRepository(private val database: AppDatabase) {
 
-    fun getAll(): Flow<List<Catatan>> {
-        // TODO 1: import app.cash.sqldelight.coroutines.asFlow dan
-        //         app.cash.sqldelight.coroutines.mapToList, lalu:
-        //         return database.catatanQueries.selectAll()
-        //             .asFlow()
-        //             .mapToList(kotlinx.coroutines.Dispatchers.Default)
-        TODO("Lengkapi getAll()")
+   fun getAll(): Flow<List<Catatan>> {
+        return database.catatanQueries.selectAll()
+            .asFlow()
+            .mapToList(Dispatchers.Default)
     }
 
     fun tambah(judul: String, isi: String) {
-        // TODO 2: database.catatanQueries.insertCatatan(judul, isi)
+        database.catatanQueries.insertCatatan(judul, isi)
     }
 
     fun hapus(id: Long) {
-        // TODO 3: database.catatanQueries.deleteById(id)
+        database.catatanQueries.deleteById(id)
     }
 }
 
