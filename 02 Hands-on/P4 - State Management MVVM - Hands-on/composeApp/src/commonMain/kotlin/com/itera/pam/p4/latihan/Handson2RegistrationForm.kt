@@ -32,6 +32,12 @@ fun LabeledTextField(
     value: String,
     onValueChange: (String) -> Unit
 ) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth()
+    )
     // TODO: Implement dengan OutlinedTextField(value = value, onValueChange = onValueChange, label = { Text(label) })
 }
 
@@ -49,6 +55,13 @@ fun Handson2Screen() {
             value = name,
             onValueChange = { name = it }
         )
+        LabeledTextField(
+            label = "Email",
+            value = email,
+            onValueChange = { email = it }
+        )
+
+        Text("Hello, $name! Email: $email")
         // TODO: Tambahkan email field pakai LabeledTextField yang sama, hoisted ke `email`
         // TODO: Tampilkan preview data, misal: Text("Hello, $name! Email: $email")
     }
