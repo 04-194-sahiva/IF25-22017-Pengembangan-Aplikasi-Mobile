@@ -17,19 +17,93 @@ import com.itera.pam.p7.db.AppDatabase
 
 @Composable
 fun Handson3Screen(database: AppDatabase) {
-    // TODO 1: buat val repository = remember { CatatanRepository(database) }
-    // TODO 2: collect repository.getAll() sebagai Compose state, misalnya:
-    //         val catatanList by repository.getAll().collectAsState(initial = emptyList())
-    // TODO 3: tampilkan `catatanList` dengan LazyColumn { items(catatanList) { catatan -> ... } }
-    //         setiap item: Text(catatan.judul), Text(catatan.isi),
-    //         Button("Hapus") { repository.hapus(catatan.id) }
-    // TODO 4: tambahkan 2 OutlinedTextField (judul, isi) + Button("Tambah")
-    //         yang memanggil repository.tambah(judul, isi) lalu mengosongkan field
-    // TODO 5: build & jalankan, tutup aplikasi, lalu buka lagi — catatan
-    //         yang kamu tambahkan harus tetap ada (itulah "offline-first")
+    val repository = remember(database) { CatatanRepository(database) }
+    val catatanList by repository.getAll().collectAsState(initial = emptyList())
 
-    Text(
-        "Belum diimplementasikan — lengkapi TODO 1-5 di atas",
-        modifier = Modifier.padding(16.dp)
-    )
+    var judul by remember { mutableStateOf("") }
+    var isi by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text(
+            text = "Hands-on 3: Catatan Offline-First",
+            style = MaterialTheme.typography.titleLarge
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = judul,
+            onValueChange = { judul = it },
+            label = { Text("Judul") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = isi,
+            onValueChange = { isi = it },
+            label = { Text("Isi catatan") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = {
+                if (judul.isNotBlank() || isi.isNotBlank()) {
+                    repository.tambah(judul.trim(), isi.trim())
+                    judul = ""
+                    isi = ""
+                }
+            },
+            modifier = Modifier.align(Alignment.End)
+        ) {
+            Text("Tambah")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(catatanList, key = { it.id }) { catatan ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                        ) {
+                            Text(
+                                text = catatan.judul,
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = catatan.isi,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+
+                        Button(onClick = { repository.hapus(catatan.id) }) {
+                            Text("Hapus")
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
