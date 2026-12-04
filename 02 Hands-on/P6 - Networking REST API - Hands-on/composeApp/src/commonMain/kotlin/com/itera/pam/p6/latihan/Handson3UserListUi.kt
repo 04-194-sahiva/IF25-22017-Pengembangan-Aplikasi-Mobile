@@ -20,6 +20,52 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun Handson3Screen() {
+    val holder = remember { UserListStateHolder() }
+    val state by holder.state.collectAsState()
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        holder.load()
+    }
+
+    when (val currentState = state) {
+        is UiState.Loading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Memuat data pengguna...")
+                }
+            }
+        }
+
+        is UiState.Success -> {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                items(currentState.users, key = { it.id }) { user ->
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Text(text = user.name, fontWeight = FontWeight.Bold)
+                            Text(text = user.email, color = Color.Gray)
+                        }
+                    }
+                }
+            }
+        }
+
+        is UiState.Error -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
     // TODO 1: buat state holder: val holder = remember { UserListStateHolder() }
     // TODO 2: collect state-nya: val state by holder.state.collectAsState()
     // TODO 3: panggil holder.load() sekali saat pertama kali screen ini muncul,
@@ -33,6 +79,16 @@ fun Handson3Screen() {
     //                              memanggil scope.launch { holder.load() }
 
     Column(modifier = Modifier.padding(16.dp)) {
-        Text("Belum diimplementasikan — lengkapi TODO 1-5 di atas")
+        Text(
+            text = currentState.message,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center
+        )
+        Button(onClick = { scope.launch { holder.load() } }) {
+                        Text("Coba Lagi")
+                    }
+                }
+            }
+        }
     }
 }
